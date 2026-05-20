@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Smart Expense Tracker - Premium offline finance app">
+  <title>Smart Expense Tracker</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen" class="loading-screen">
+    <div class="loader-content">
+      <div class="loader-logo">💰</div>
+      <h1>Smart Expense</h1>
+      <p>Your premium finance companion</p>
+      <div class="loader-bar"><div class="loader-progress"></div></div>
+    </div>
+  </div>
+
+  <!-- PIN Lock Screen -->
+  <div id="pin-screen" class="pin-screen hidden">
+    <div class="pin-container">
+      <div class="pin-logo">🔐</div>
+      <h2 id="pin-title">Enter PIN</h2>
+      <p id="pin-subtitle">Unlock your dashboard</p>
+      <div class="pin-dots" id="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="pin-keypad" id="pin-keypad"></div>
+      <button class="pin-link" id="pin-forgot" type="button">Forgot PIN? Reset app data</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="app" class="app hidden">
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">💰</span>
+        <span class="brand-text">Smart Expense</span>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <button class="btn-icon" id="lock-btn" title="Lock App">🔒</button>
+        <button class="btn-icon" id="privacy-toggle" title="Privacy Mode">👁️</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="top-bar">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu">☰</button>
+        <div class="top-bar-title">
+          <h1 id="page-title">Dashboard</h1>
+          <span class="top-date" id="top-date"></span>
+        </div>
+        <div class="top-actions">
+          <button class="btn-icon theme-cycle" id="theme-cycle" title="Change Theme">🎨</button>
+          <button class="btn-icon" id="notif-bell" title="Notifications">🔔</button>
+        </div>
+      </header>
+
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view active">
+        <div class="widgets-grid" id="widgets-grid">
+          <div class="widget" data-widget="balance" draggable="true">
+            <div class="summary-cards" id="summary-cards"></div>
+          </div>
+          <div class="widget" data-widget="budget" draggable="true">
+            <div class="budget-card card" id="budget-card"></div>
+          </div>
+          <div class="widget" data-widget="insights" draggable="true">
+            <h3 class="section-title">Smart Insights</h3>
+            <div class="insights-grid" id="insights-grid"></div>
+          </div>
+          <div class="widget" data-widget="chart-mini" draggable="true">
+            <h3 class="section-title">Quick Overview</h3>
+            <canvas id="mini-chart" height="120"></canvas>
+          </div>
+          <div class="widget" data-widget="goals-mini" draggable="true">
+            <h3 class="section-title">Savings Goals</h3>
+            <div id="goals-mini"></div>
+          </div>
+          <div class="widget" data-widget="heatmap" draggable="true">
+            <h3 class="section-title">Spending Heatmap</h3>
+            <div class="heatmap" id="spending-heatmap"></div>
+          </div>
+        </div>
+        <div class="recent-section">
+          <div class="section-header">
+            <h3>Recent Transactions</h3>
+            <button class="btn-text" data-nav="transactions">View All</button>
+          </div>
+          <div class="transaction-list" id="recent-transactions"></div>
+        </div>
+        <div class="achievements-strip" id="achievements-strip"></div>
+      </section>
+
+      <!-- Transactions -->
+      <section id="view-transactions" class="view">
+        <div class="toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="search" id="search-input" placeholder="Search transactions...">
+          </div>
+          <div class="filter-row" id="filter-row">
+            <select id="filter-type"><option value="">All Types</option><option value="income">Income</option><option value="expense">Expense</option></select>
+            <select id="filter-category"><option value="">All Categories</option></select>
+            <select id="filter-wallet"><option value="">All Wallets</option></select>
+            <input type="date" id="filter-date-from" title="From">
+            <input type="date" id="filter-date-to" title="To">
+            <select id="filter-tag"><option value="">All Tags</option></select>
+          </div>
+        </div>
+        <div class="smart-entry card">
+          <label>⚡ Smart Quick Entry</label>
+          <input type="text" id="smart-entry" placeholder='e.g. "spent 300 food today" or "earned 5000 salary"'>
+          <small>Type naturally — we'll parse it for you</small>
+        </div>
+        <div class="transaction-list" id="all-transactions"></div>
+      </section>
+
+      <!-- Analytics -->
+      <section id="view-analytics" class="view">
+        <div class="analytics-grid">
+          <div class="card chart-card">
+            <h3>Expense Breakdown</h3>
+            <canvas id="chart-pie" height="220"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>Category Spending</h3>
+            <canvas id="chart-bars" height="220"></canvas>
+          </div>
+          <div class="card chart-card wide">
+            <h3>Monthly Trend</h3>
+            <canvas id="chart-trend" height="200"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>Income vs Expense</h3>
+            <canvas id="chart-income-expense" height="200"></canvas>
+          </div>
+          <div class="card chart-card">
+            <h3>Wallet Comparison</h3>
+            <canvas id="chart-wallets" height="200"></canvas>
+          </div>
+          <div class="card prediction-card">
+            <h3>📈 Expense Prediction</h3>
+            <div id="prediction-content"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calendar -->
+      <section id="view-calendar" class="view">
+        <div class="calendar-header">
+          <button class="btn-icon" id="cal-prev">‹</button>
+          <h2 id="cal-month-year"></h2>
+          <button class="btn-icon" id="cal-next">›</button>
+        </div>
+        <div class="calendar-weekdays"></div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        <div class="calendar-detail card" id="calendar-detail">
+          <p class="placeholder">Select a date to view transactions</p>
+        </div>
+      </section>
+
+      <!-- Goals -->
+      <section id="view-goals" class="view">
+        <div class="section-header">
+          <h3>Savings Goals</h3>
+          <button class="btn-primary" id="add-goal-btn">+ New Goal</button>
+        </div>
+        <div class="goals-grid" id="goals-grid"></div>
+      </section>
+
+      <!-- Recurring -->
+      <section id="view-recurring" class="view">
+        <div class="section-header">
+          <h3>Recurring Transactions</h3>
+          <button class="btn-primary" id="add-recurring-btn">+ Add Recurring</button>
+        </div>
+        <div class="recurring-list" id="recurring-list"></div>
+      </section>
+
+      <!-- Reports -->
+      <section id="view-reports" class="view">
+        <div class="section-header">
+          <h3>Monthly Report</h3>
+          <input type="month" id="report-month">
+        </div>
+        <div class="report-card card" id="report-content"></div>
+        <div class="export-buttons">
+          <button class="btn-secondary" id="export-print">🖨️ Print Report</button>
+          <button class="btn-secondary" id="export-csv">📊 Export CSV</button>
+          <button class="btn-secondary" id="export-json-report">📄 Export JSON</button>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section id="view-settings" class="view">
+        <div class="settings-grid">
+          <div class="card settings-card">
+            <h3>🎨 Appearance</h3>
+            <label>Color Mode</label>
+            <div class="toggle-group" id="color-mode-toggle">
+              <button data-mode="light">Light</button>
+              <button data-mode="dark" class="active">Dark</button>
+            </div>
+            <label>Theme Style</label>
+            <div class="theme-picker" id="theme-picker">
+              <button data-theme="minimal" class="active">Minimal</button>
+              <button data-theme="neon">Neon</button>
+              <button data-theme="glass">Glass</button>
+              <button data-theme="cyber">Cyber</button>
+            </div>
+          </div>
+          <div class="card settings-card">
+            <h3>💱 Currency</h3>
+            <select id="currency-select">
+              <option value="INR">₹ INR</option>
+              <option value="USD">$ USD</option>
+              <option value="EUR">€ EUR</option>
+              <option value="GBP">£ GBP</option>
+            </select>
+          </div>
+          <div class="card settings-card">
+            <h3>🔐 Security</h3>
+            <button class="btn-secondary" id="change-pin-btn">Change PIN</button>
+            <label class="checkbox-label"><input type="checkbox" id="privacy-blur"> Blur balances in privacy mode</label>
+            <label class="checkbox-label"><input type="checkbox" id="privacy-hide"> Hide financial amounts</label>
+          </div>
+          <div class="card settings-card">
+            <h3>💼 Wallets</h3>
+            <div id="wallets-manager"></div>
+            <button class="btn-secondary" id="add-wallet-btn">+ Add Wallet</button>
+          </div>
+          <div class="card settings-card">
+            <h3>📁 Categories</h3>
+            <div id="categories-manager"></div>
+            <button class="btn-secondary" id="add-category-btn">+ Custom Category</button>
+          </div>
+          <div class="card settings-card">
+            <h3>🏷️ Tags</h3>
+            <div id="tags-manager"></div>
+            <button class="btn-secondary" id="add-tag-btn">+ Add Tag</button>
+          </div>
+          <div class="card settings-card">
+            <h3>💾 Backup & Restore</h3>
+            <button class="btn-primary" id="backup-btn">Export Backup</button>
+            <button class="btn-secondary" id="restore-btn">Import Backup</button>
+            <input type="file" id="restore-file" accept=".json" hidden>
+            <p class="hint">Protect your data — export regularly</p>
+          </div>
+          <div class="card settings-card">
+            <h3>📱 Install App</h3>
+            <button class="btn-primary" id="install-pwa" hidden>Install to Home Screen</button>
+            <p id="pwa-status" class="hint">Works offline after first visit</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav (Mobile) -->
+    <nav class="bottom-nav" id="bottom-nav"></nav>
+
+    <!-- Floating Add Button -->
+    <button class="fab" id="fab" aria-label="Add transaction">+</button>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Modal Overlay -->
+    <div class="modal-overlay hidden" id="modal-overlay">
+      <div class="modal" id="modal">
+        <div class="modal-header">
+          <h2 id="modal-title">Modal</h2>
+          <button class="modal-close" id="modal-close">×</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Undo Bar -->
+    <div class="undo-bar hidden" id="undo-bar">
+      <span>Transaction deleted</span>
+      <button id="undo-btn">Undo</button>
+    </div>
+  </div>
+
+  <!-- Print Report (hidden) -->
+  <div id="print-report" class="print-only"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
